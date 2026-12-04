@@ -1,0 +1,20 @@
+@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap');
+
+:root { color-scheme: dark; font-family: 'Fredoka', system-ui, sans-serif; }
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #172334; }
+.game-shell { width: min(100vw, 900px); padding: 16px; }
+.game-frame { position: relative; width: 100%; aspect-ratio: 1.25; overflow: hidden; border: 4px solid #11253a; box-shadow: 0 18px 60px #09111dcc, inset 0 0 0 2px #ffffff33; background: #91d3eb; }
+canvas { display: block; width: 100%; height: 100%; image-rendering: auto; }
+.hud { position: absolute; bottom: 0; left: 0; right: 0; display: flex; justify-content: center; gap: 34px; padding: 12px 18px 14px; color: #fff; background: #172637e8; border-top: 3px solid #0d1c2c; font-size: clamp(18px, 3vw, 28px); text-shadow: 2px 3px 0 #0a1420; }
+.overlay { position: absolute; inset: 0 0 61px; display: grid; align-content: center; justify-items: center; padding: 24px; text-align: center; background: linear-gradient(#8bd2e9aa, #75c5e3bb); color: #10283c; }
+.overlay.hidden { display: none; }
+.eyebrow { margin: 0 0 6px; letter-spacing: .13em; font-size: 12px; font-weight: 700; color: #1e6077; }
+h1 { margin: 0; color: #fff; font-size: clamp(44px, 10vw, 94px); line-height: .95; letter-spacing: -.045em; text-shadow: 4px 5px 0 #1d5572, 0 8px 15px #24718b66; }
+h1 span { color: #dcff72; }
+.overlay p:not(.eyebrow):not(.hint) { margin: 16px 0 18px; font-size: clamp(16px, 3vw, 23px); font-weight: 600; }
+button { border: 3px solid #17354a; border-radius: 999px; padding: 12px 28px; color: #17354a; background: #eafaff; box-shadow: 0 5px 0 #29556a; cursor: pointer; font: 700 18px inherit; transition: transform .12s, box-shadow .12s; }
+button:hover { transform: translateY(-2px); box-shadow: 0 7px 0 #29556a; }
+button:active { transform: translateY(3px); box-shadow: 0 2px 0 #29556a; }
+.hint { margin: 18px 0 0; font-size: 12px; letter-spacing: .12em; font-weight: 700; color: #1b526a; }
+@media (max-width: 520px) { .game-shell { padding: 8px; } .game-frame { border-width: 3px; } .hud { padding-bottom: 11px; } }

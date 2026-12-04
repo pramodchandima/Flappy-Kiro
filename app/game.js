@@ -1,0 +1,24 @@
+(() => {
+  const canvas = document.querySelector('#game'), ctx = canvas.getContext('2d');
+  const overlay = document.querySelector('#overlay'), action = document.querySelector('#action');
+  const scoreEl = document.querySelector('#score'), highEl = document.querySelector('#high'), message = document.querySelector('#overlay-message');
+  const ghost = new Image(); ghost.src = './assets/ghosty.png';
+  const jump = new Audio('./assets/jump.wav'), gameOver = new Audio('./assets/game_over.wav');
+  const state = { mode: 'ready', score: 0, high: Number(localStorage.getItem('flappyKiroHigh') || 0), player: {}, pipes: [], last: 0, spawn: 0, time: 0 };
+  highEl.textContent = state.high;
+  let W = 800, H = 640, scale = 1;
+  const resize = () => { const r = canvas.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2); W = r.width; H = r.height; scale = W / 800; canvas.width = r.width * dpr; canvas.height = r.height * dpr; ctx.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0); };
+  addEventListener('resize', resize); resize();
+  const flap = () => { if (state.mode === 'ready' || state.mode === 'over') start(); state.player.vy = -430; jump.currentTime = 0; jump.play().catch(() => {}); };
+  const start = () => { state.mode = 'playing'; state.score = 0; state.spawn = 0; state.time = 0; state.pipes = []; state.player = { x: 170, y: H / scale * .46, vy: 0, r: 22 }; scoreEl.textContent = 0; overlay.classList.add('hidden'); };
+  const end = () => { if (state.mode !== 'playing') return; state.mode = 'over'; state.high = Math.max(state.high, state.score); localStorage.setItem('flappyKiroHigh', state.high); highEl.textContent = state.high; message.textContent = `Ghosty flew ${state.score} gate${state.score === 1 ? '' : 's'}!`; action.textContent = 'Fly again'; overlay.classList.remove('hidden'); gameOver.currentTime = 0; gameOver.play().catch(() => {}); };
+  const addPipe = () => { const gap = 185, margin = 76, center = margin + Math.random() * (H / scale - margin * 2); state.pipes.push({ x: 840, w: 64, gapTop: center - gap / 2, gapBottom: center + gap / 2, passed: false }); };
+  const update = (dt) => { state.time += dt; if (state.mode !== 'playing') return; const p = state.player; p.vy += 1150 * dt; p.y += p.vy * dt; state.spawn -= dt; if (state.spawn <= 0) { addPipe(); state.spawn = 1.48; } state.pipes.forEach(pipe => { pipe.x -= 235 * dt; if (!pipe.passed && pipe.x + pipe.w < p.x) { pipe.passed = true; state.score++; scoreEl.textContent = state.score; } }); state.pipes = state.pipes.filter(x => x.x + x.w > -30); if (p.y - p.r < 0 || p.y + p.r > H / scale - 61) end(); for (const q of state.pipes) { const hitX = p.x + p.r > q.x && p.x - p.r < q.x + q.w; if (hitX && (p.y - p.r < q.gapTop || p.y + p.r > q.gapBottom)) end(); } };
+  const rounded = (x, y, w, h, r) => { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); ctx.fill(); };
+  const draw = () => { const h = H / scale; ctx.clearRect(0, 0, 800, h); ctx.fillStyle = '#9bdbef'; ctx.fillRect(0, 0, 800, h); ctx.strokeStyle = '#73bdd5'; ctx.globalAlpha = .2; ctx.lineWidth = 2; for (let x = -20; x < 820; x += 58) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x + Math.sin(state.time + x) * 12, h); ctx.stroke(); } for (let i = 0; i < 12; i++) { const x = (i * 91 + 30) % 800, y = 55 + ((i * 73) % Math.max(100, h - 130)); ctx.beginPath(); ctx.arc(x, y, 2 + i % 3, 0, Math.PI * 2); ctx.stroke(); } ctx.globalAlpha = 1; state.pipes.forEach(q => { drawPipe(q.x, 0, q.w, q.gapTop, true); drawPipe(q.x, q.gapBottom, q.w, h - q.gapBottom - 61, false); }); if (state.mode !== 'over' && state.player.y) { const p = state.player, size = p.r * 2.25; ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(Math.max(-.35, Math.min(.7, p.vy / 750))); ctx.drawImage(ghost, -size / 2, -size / 2, size, size); ctx.restore(); } };
+  const drawPipe = (x, y, w, h, top) => { if (h <= 0) return; const cap = 13; ctx.fillStyle = '#218e2d'; ctx.shadowColor = '#17682466'; ctx.shadowBlur = 7; ctx.fillRect(x + 8, y, w - 16, h); ctx.fillStyle = '#34aa38'; ctx.fillRect(x + 15, y, 12, h); ctx.fillStyle = '#14691e'; ctx.fillRect(x, top ? h - cap : y, w, cap); ctx.shadowBlur = 0; ctx.strokeStyle = '#0e5d1a'; ctx.lineWidth = 3; ctx.strokeRect(x, y, w, h); };
+  const loop = t => { const dt = Math.min((t - state.last) / 1000 || 0, .035); state.last = t; update(dt); draw(); requestAnimationFrame(loop); }; requestAnimationFrame(loop);
+  addEventListener('keydown', e => { if (e.code === 'Space' || e.code === 'ArrowUp') { e.preventDefault(); flap(); } });
+  canvas.addEventListener('pointerdown', e => { e.preventDefault(); flap(); }); action.addEventListener('click', flap);
+  overlay.querySelector('h1').textContent = 'Flappy Kiro';
+})();

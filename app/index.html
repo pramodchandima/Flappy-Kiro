@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Flappy Kiro</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <main class="game-shell" aria-label="Flappy Kiro game">
+    <div class="game-frame">
+      <canvas id="game" aria-label="Flappy Kiro playfield"></canvas>
+      <section id="overlay" class="overlay" aria-live="polite">
+        <p class="eyebrow">A RETRO SKY ADVENTURE</p>
+        <h1>Flappy <span>Kiro</span></h1>
+        <p id="overlay-message">Guide Ghosty through the green gates.</p>
+        <button id="action" type="button">Start flying</button>
+        <p class="hint">SPACE · CLICK · TAP to flap</p>
+      </section>
+      <div class="hud"><span>Score: <b id="score">0</b></span><span>High: <b id="high">0</b></span></div>
+    </div>
+  </main>
+  <script src="./game.js"></script>
+</body>
+</html>
