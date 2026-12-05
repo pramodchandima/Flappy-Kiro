@@ -1,5 +1,9 @@
 # Flappy Kiro
 
+> **Created at Uva Wellassa University during AWS re:Invent.**
+
+This project was created as part of the AWS re:Invent experience at Uva Wellassa University.
+
 Initial folder containing support resources for the Flappy Kiro game.
 
 ## Example UI
